@@ -1,0 +1,1454 @@
+```html
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Barisan Kata - Edisi TikTok Live (TikFinity)</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Fredoka & Plus Jakarta Sans -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet" />
+
+  <style>
+    :root {
+      --bg-top: #1e1b4b;
+      --bg-mid: #0f172a;
+      --bg-bot: #020617;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      font-family: 'Fredoka', 'Plus Jakarta Sans', system-ui, sans-serif;
+      background: radial-gradient(circle at 50% 0%, #3730a3 0%, #1e1b4b 42%, #0f172a 78%, #020617 100%);
+      min-height: 100vh;
+      color: #f8fafc;
+      overflow-x: hidden;
+      margin: 0;
+    }
+
+    /* Lampu Sorot Panggung */
+    .stage-light {
+      position: fixed;
+      top: -120px;
+      width: 280px;
+      height: 520px;
+      background: conic-gradient(from 180deg at 50% 0%, rgba(250, 204, 21, 0.16), transparent 36%, transparent 64%, rgba(56, 189, 248, 0.16));
+      filter: blur(28px);
+      pointer-events: none;
+      z-index: 0;
+      animation: lightSway 8s ease-in-out infinite alternate;
+    }
+    .stage-light.left { left: 2%; }
+    .stage-light.right { right: 2%; animation-delay: -4s; }
+
+    @keyframes lightSway {
+      from { transform: rotate(-12deg); }
+      to { transform: rotate(12deg); }
+    }
+
+    /* Full-stage feedback flash overlay */
+    #stage-flash {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 90;
+      opacity: 0;
+    }
+    .flash-correct {
+      background: radial-gradient(circle at 50% 45%, rgba(16, 185, 129, 0.35), rgba(16, 185, 129, 0.08) 65%, transparent 100%);
+      animation: pulseFlash 0.9s ease-out forwards;
+    }
+    .flash-wrong {
+      background: radial-gradient(circle at 50% 45%, rgba(244, 63, 94, 0.38), rgba(244, 63, 94, 0.1) 65%, transparent 100%);
+      animation: pulseFlash 0.9s ease-out forwards;
+    }
+    @keyframes pulseFlash {
+      0% { opacity: 0; }
+      20% { opacity: 1; }
+      100% { opacity: 0; }
+    }
+
+    /* Animasi Host */
+    @keyframes hostIdle {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-5px); }
+    }
+    .host-idle { animation: hostIdle 2.8s ease-in-out infinite; }
+
+    @keyframes hostTalkBounce {
+      0%, 100% { transform: translateY(0) scaleY(1); }
+      50% { transform: translateY(-4px) scaleY(1.03); }
+    }
+    .host-talking { animation: hostTalkBounce 0.3s ease-in-out infinite; }
+
+    @keyframes hostHappyCheer {
+      0%, 100% { transform: translateY(0) scale(1); }
+      25% { transform: translateY(-10px) scale(1.06) rotate(-3deg); }
+      50% { transform: translateY(-2px) scale(1.03) rotate(3deg); }
+      75% { transform: translateY(-8px) scale(1.05) rotate(-2deg); }
+    }
+    .host-happy { animation: hostHappyCheer 0.7s ease-in-out infinite; }
+
+    @keyframes hostWrongShake {
+      0%, 100% { transform: translateX(0) rotate(0deg); }
+      20% { transform: translateX(-6px) rotate(-4deg); }
+      40% { transform: translateX(6px) rotate(4deg); }
+      60% { transform: translateX(-5px) rotate(-3deg); }
+      80% { transform: translateX(5px) rotate(3deg); }
+    }
+    .host-wrong { animation: hostWrongShake 0.45s ease-in-out 2; }
+
+    @keyframes mouthMove {
+      0%, 100% { ry: 2px; rx: 7px; }
+      50% { ry: 7.5px; rx: 9px; }
+    }
+    .mouth-talking { animation: mouthMove 0.22s ease-in-out infinite; }
+
+    @keyframes handWave {
+      0%, 100% { transform: rotate(0deg); }
+      50% { transform: rotate(-20deg); }
+    }
+    .hand-waving {
+      transform-origin: 112px 94px;
+      animation: handWave 0.35s ease-in-out infinite;
+    }
+
+    /* Animasi Partikel SVG (Sparkles, Tear, Badge) */
+    @keyframes sparklePop {
+      0%, 100% { transform: scale(0.75) rotate(0deg); opacity: 0.7; }
+      50% { transform: scale(1.25) rotate(25deg); opacity: 1; }
+    }
+    .svg-sparkle {
+      transform-box: fill-box;
+      transform-origin: center;
+      animation: sparklePop 0.65s ease-in-out infinite;
+    }
+    .svg-sparkle.delay-1 { animation-delay: 0.2s; }
+
+    @keyframes tearDrop {
+      0% { transform: translateY(0); opacity: 1; }
+      80% { transform: translateY(10px); opacity: 0.85; }
+      100% { transform: translateY(14px); opacity: 0; }
+    }
+    .svg-tear { animation: tearDrop 0.85s ease-in infinite; }
+
+    @keyframes floatBadge {
+      0% { transform: translateY(4px) scale(0.6); opacity: 0; }
+      35% { transform: translateY(-6px) scale(1.15); opacity: 1; }
+      100% { transform: translateY(-14px) scale(1); opacity: 0.95; }
+    }
+    .svg-float-badge {
+      transform-box: fill-box;
+      transform-origin: center;
+      animation: floatBadge 0.65s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+    }
+
+    /* Balon Percakapan */
+    .speech-bubble {
+      position: relative;
+      background: #ffffff;
+      color: #0f172a;
+      border-radius: 24px;
+      box-shadow: 0 14px 32px rgba(0, 0, 0, 0.4), 0 0 0 4px #facc15;
+    }
+    .speech-bubble::after {
+      content: '';
+      position: absolute;
+      left: -14px;
+      top: 50%;
+      transform: translateY(-50%);
+      border-width: 12px 15px 12px 0;
+      border-style: solid;
+      border-color: transparent #facc15 transparent transparent;
+    }
+    @media (max-width: 640px) {
+      .speech-bubble::after {
+        left: 50%;
+        top: -14px;
+        transform: translateX(-50%);
+        border-width: 0 12px 15px 12px;
+        border-color: transparent transparent #facc15 transparent;
+      }
+    }
+
+    @keyframes bubblePop {
+      0% { transform: scale(0.95); }
+      60% { transform: scale(1.02); }
+      100% { transform: scale(1); }
+    }
+    .bubble-pop { animation: bubblePop 0.28s ease-out; }
+
+    /* Animasi Progress Bar Auto-Submit */
+    @keyframes autoSubmitFill {
+      from { width: 0%; }
+      to { width: 100%; }
+    }
+    .auto-submit-bar-active {
+      animation: autoSubmitFill 1.2s linear forwards;
+    }
+
+    /* Panggung Antrean 2.5D Vertikal */
+    .queue-stage {
+      position: relative;
+      height: 360px;
+      perspective: 900px;
+      background: linear-gradient(180deg, rgba(15, 23, 42, 0.45) 0%, rgba(56, 189, 248, 0.14) 58%, rgba(250, 204, 21, 0.22) 100%);
+      border-radius: 24px;
+      border: 2px solid rgba(255, 255, 255, 0.16);
+      overflow: hidden;
+    }
+
+    .queue-floor {
+      position: absolute;
+      left: 50%;
+      bottom: 0;
+      width: 240%;
+      height: 100%;
+      transform: translateX(-50%) rotateX(62deg);
+      transform-origin: bottom center;
+      background:
+        repeating-linear-gradient(
+          0deg,
+          rgba(255, 255, 255, 0.08) 0px,
+          rgba(255, 255, 255, 0.08) 2px,
+          transparent 2px,
+          transparent 48px
+        ),
+        linear-gradient(90deg, transparent 41%, rgba(250, 204, 21, 0.26) 41%, rgba(250, 204, 21, 0.26) 59%, transparent 59%);
+      pointer-events: none;
+    }
+
+    .podium-spotlight {
+      position: absolute;
+      bottom: 0;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 170px;
+      height: 190px;
+      background: radial-gradient(ellipse at bottom, rgba(250, 204, 21, 0.38) 0%, rgba(250, 204, 21, 0.08) 55%, transparent 78%);
+      pointer-events: none;
+      z-index: 5;
+    }
+
+    /* Aktor Peserta */
+    .player-actor {
+      position: absolute;
+      left: 50%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      transition: all 0.6s cubic-bezier(0.34, 1.56, 0.64, 1);
+      will-change: transform, opacity, top;
+    }
+
+    .player-actor.jump-happy {
+      animation: happyJump 0.6s ease-in-out 2;
+    }
+    @keyframes happyJump {
+      0%, 100% { filter: drop-shadow(0 6px 8px rgba(0, 0, 0, 0.35)); }
+      50% { transform: translate(-50%, -32px) scale(1.14); filter: drop-shadow(0 18px 24px rgba(16, 185, 129, 0.85)); }
+    }
+
+    .player-actor.shake-wrong {
+      animation: wrongShake 0.38s ease-in-out 3;
+    }
+    @keyframes wrongShake {
+      0%, 100% { transform: translate(-50%, 0) scale(1.08) rotate(0deg); filter: drop-shadow(0 8px 16px rgba(244, 63, 94, 0.75)); }
+      25% { transform: translate(-60%, -4px) scale(1.1) rotate(-7deg); }
+      75% { transform: translate(-40%, -4px) scale(1.1) rotate(7deg); }
+    }
+
+    .player-actor.move-to-back {
+      animation: moveBack 0.85s cubic-bezier(0.55, 0.085, 0.68, 0.53) forwards;
+    }
+    @keyframes moveBack {
+      0% { transform: translate(-50%, 0) scale(1.08); opacity: 1; z-index: 60; }
+      35% { transform: translate(-150%, -35px) scale(0.84) rotate(-10deg); opacity: 0.95; z-index: 60; }
+      75% { transform: translate(-110%, -175px) scale(0.55) rotate(8deg); opacity: 0.72; z-index: 2; }
+      100% { transform: translate(-50%, -210px) scale(0.45); opacity: 0; z-index: 1; }
+    }
+
+    .player-actor.eliminated-fly {
+      animation: flyOut 0.8s cubic-bezier(0.6, -0.28, 0.735, 0.045) forwards;
+    }
+    @keyframes flyOut {
+      0% { transform: translate(-50%, 0) scale(1.08) rotate(0deg); opacity: 1; z-index: 80; }
+      25% { transform: translate(-50%, -18px) scale(1.1) rotate(-8deg); opacity: 1; z-index: 80; }
+      100% { transform: translate(220%, -95px) scale(0.5) rotate(540deg); opacity: 0; z-index: 80; }
+    }
+
+    .btn-3d {
+      transition: transform 0.1s ease, filter 0.15s ease;
+    }
+    .btn-3d:active {
+      transform: translateY(3px);
+    }
+
+    #confetti-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 100;
+    }
+
+    /* Custom Scrollbar */
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: rgba(15, 23, 42, 0.25); border-radius: 99px; }
+    ::-webkit-scrollbar-thumb { background: rgba(250, 204, 21, 0.5); border-radius: 99px; }
+  </style>
+</head>
+<body class="p-2.5 sm:p-4 lg:p-5">
+  <!-- Efek Flash Feedback Layar -->
+  <div id="stage-flash"></div>
+
+  <!-- Lampu Sorot Panggung -->
+  <div class="stage-light left"></div>
+  <div class="stage-light right"></div>
+
+  <!-- Canvas Confetti -->
+  <canvas id="confetti-canvas"></canvas>
+
+  <!-- Toast Notifikasi Ringan -->
+  <div id="toast-container" class="fixed top-4 right-4 z-[95] flex flex-col gap-2 pointer-events-none max-w-xs w-full"></div>
+
+  <div class="relative z-10 max-w-6xl mx-auto space-y-3 sm:space-y-4">
+
+    <!-- ==================== HEADER ==================== -->
+    <header class="flex flex-wrap items-center justify-between gap-2 bg-slate-900/75 backdrop-blur-md border border-indigo-400/30 rounded-2xl px-3.5 py-2.5 shadow-xl">
+      <div class="flex items-center gap-2.5">
+        <div class="w-10 h-10 rounded-2xl bg-gradient-to-br from-amber-300 via-orange-400 to-rose-500 flex items-center justify-center text-xl shadow-lg shrink-0">
+          🎤
+        </div>
+        <div>
+          <h1 class="text-base sm:text-xl font-bold tracking-wide text-white leading-tight flex items-center gap-1.5">
+            Barisan Kata
+            <span class="px-2 py-0.5 rounded-full bg-rose-500/90 text-white text-[10px] font-extrabold tracking-wider uppercase animate-pulse">LIVE</span>
+          </h1>
+          <p class="text-[11px] text-indigo-200 font-medium">
+            Ketik <span class="text-amber-300 font-bold" id="header-pw-label">ikut</span> di chat TikTok untuk gabung!
+          </p>
+        </div>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-1.5 sm:gap-2">
+        <button id="btn-toggle-voice" type="button" class="btn-3d px-2.5 py-1.5 rounded-xl bg-indigo-800/85 hover:bg-indigo-700 border border-indigo-400/50 text-xs font-semibold flex items-center gap-1 shadow">
+          <span id="voice-icon">🗣️</span>
+          <span class="hidden sm:inline" id="voice-label">Host: ON</span>
+        </button>
+        <button id="btn-toggle-chime" type="button" class="btn-3d px-2.5 py-1.5 rounded-xl bg-indigo-800/85 hover:bg-indigo-700 border border-indigo-400/50 text-xs font-semibold flex items-center gap-1 shadow">
+          <span id="chime-icon">🔔</span>
+          <span class="hidden sm:inline" id="chime-label">Chime: ON</span>
+        </button>
+        <button id="btn-toggle-sim" type="button" class="btn-3d px-2.5 py-1.5 rounded-xl bg-cyan-600/90 hover:bg-cyan-500 border border-cyan-300/60 text-xs font-bold flex items-center gap-1 shadow">
+          🧪 <span class="hidden sm:inline">Simulasi</span>
+        </button>
+        <button id="btn-reset-game" type="button" class="btn-3d px-2.5 py-1.5 rounded-xl bg-rose-600/85 hover:bg-rose-500 border border-rose-300/50 text-xs font-bold flex items-center gap-1 shadow">
+          🔄 <span class="hidden sm:inline">Reset</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- ==================== PANEL KONEKSI TIKFINITY (WEBSOCKET) ==================== -->
+    <section class="bg-slate-900/80 backdrop-blur-md border border-indigo-400/35 rounded-2xl p-3 sm:p-4 shadow-xl">
+      <div class="flex flex-col md:flex-row md:items-end gap-2.5 sm:gap-3">
+        <!-- Status Indikator -->
+        <div class="flex items-center justify-between md:justify-start gap-2 bg-slate-950/70 border border-slate-700/80 rounded-xl px-3 py-2 shrink-0">
+          <div class="flex items-center gap-2">
+            <span id="ws-status-dot" class="w-3 h-3 rounded-full bg-rose-500 shadow-[0_0_8px_#f43f5e]"></span>
+            <span id="ws-status-text" class="text-xs font-bold text-rose-300 whitespace-nowrap">Terputus</span>
+          </div>
+          <span class="text-[10px] px-2 py-0.5 rounded bg-slate-800 text-slate-300 font-semibold md:hidden">TikFinity</span>
+        </div>
+
+        <!-- URL WebSocket -->
+        <div class="flex-1 min-w-0">
+          <label for="ws-url-input" class="block text-[10px] font-bold text-indigo-300 uppercase tracking-wider mb-1">
+            URL WebSocket TikFinity
+          </label>
+          <input
+            id="ws-url-input"
+            type="text"
+            value="ws://localhost:21213/"
+            placeholder="ws://localhost:21213/"
+            class="w-full px-3 py-2 rounded-xl bg-slate-950/90 border border-indigo-500/40 focus:border-amber-400 focus:outline-none text-xs sm:text-sm font-semibold text-white"
+          />
+        </div>
+
+        <!-- Password Gabung -->
+        <div class="w-full md:w-36 shrink-0">
+          <label for="join-pw-input" class="block text-[10px] font-bold text-amber-300 uppercase tracking-wider mb-1">
+            Password Gabung
+          </label>
+          <input
+            id="join-pw-input"
+            type="text"
+            value="ikut"
+            placeholder="ikut"
+            class="w-full px-3 py-2 rounded-xl bg-slate-950/90 border border-amber-400/50 focus:border-amber-300 focus:outline-none text-xs sm:text-sm font-bold text-amber-200 lowercase"
+          />
+        </div>
+
+        <!-- Timer per Giliran -->
+        <div class="w-full md:w-32 shrink-0">
+          <label for="timer-select" class="block text-[10px] font-bold text-sky-300 uppercase tracking-wider mb-1">
+            Timer Giliran
+          </label>
+          <select
+            id="timer-select"
+            class="w-full px-3 py-2 rounded-xl bg-slate-950/90 border border-sky-400/40 focus:border-sky-300 focus:outline-none text-xs sm:text-sm font-bold text-sky-200"
+          >
+            <option value="10">⚡ 10 Detik</option>
+            <option value="15" selected>⏱️ 15 Detik</option>
+            <option value="20">😌 20 Detik</option>
+          </select>
+        </div>
+
+        <!-- Tombol Konek / Putuskan -->
+        <button
+          id="btn-ws-connect"
+          type="button"
+          class="btn-3d w-full md:w-auto shrink-0 px-4 py-2 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-500 hover:brightness-110 text-slate-950 font-extrabold text-xs sm:text-sm shadow-[0_3px_0_#0f766e]"
+        >
+          🔌 Hubungkan TikFinity
+        </button>
+      </div>
+    </section>
+
+    <!-- ==================== PANEL MODE SIMULASI LIVE (COLLAPSIBLE) ==================== -->
+    <section id="sim-panel" class="hidden bg-cyan-950/75 backdrop-blur-md border-2 border-cyan-400/50 rounded-2xl p-3 sm:p-4 shadow-xl">
+      <div class="flex flex-wrap items-center justify-between gap-2 mb-2.5">
+        <div class="flex items-center gap-2">
+          <span class="text-lg">🧪</span>
+          <div>
+            <h2 class="text-xs sm:text-sm font-bold text-cyan-200">Mode Simulasi Chat TikTok Live</h2>
+            <p class="text-[10px] text-cyan-300/80">Tes gabung dengan password &amp; kirim jawaban tanpa harus live beneran.</p>
+          </div>
+        </div>
+        <button id="btn-close-sim" type="button" class="text-xs font-bold px-2.5 py-1 rounded-lg bg-slate-900/70 hover:bg-slate-800 text-cyan-200 border border-cyan-400/30">
+          Tutup ✕
+        </button>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-12 gap-2.5 items-end">
+        <div class="sm:col-span-4">
+          <label class="block text-[10px] font-bold text-cyan-200 uppercase mb-1">Username TikTok</label>
+          <div class="flex gap-1.5">
+            <input
+              id="sim-username"
+              type="text"
+              value="@budi_gamer"
+              placeholder="@username"
+              class="flex-1 min-w-0 px-3 py-2 rounded-xl bg-slate-950/90 border border-cyan-400/40 text-xs sm:text-sm font-bold text-white focus:outline-none focus:border-cyan-300"
+            />
+            <button id="btn-sim-random" type="button" class="btn-3d px-2.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-cyan-400/40 text-xs font-bold" title="Acak Username">
+              🎲
+            </button>
+          </div>
+        </div>
+
+        <div class="sm:col-span-4">
+          <label class="block text-[10px] font-bold text-cyan-200 uppercase mb-1">Pesan Komentar</label>
+          <input
+            id="sim-message"
+            type="text"
+            placeholder="Ketik pesan chat..."
+            class="w-full px-3 py-2 rounded-xl bg-slate-950/90 border border-cyan-400/40 text-xs sm:text-sm font-bold text-white focus:outline-none focus:border-cyan-300"
+          />
+        </div>
+
+        <div class="sm:col-span-4 flex gap-2">
+          <button id="btn-sim-join" type="button" class="btn-3d flex-1 py-2 px-2 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-extrabold text-xs shadow">
+            Kirim: <span id="sim-pw-text">ikut</span>
+          </button>
+          <button id="btn-sim-send" type="button" class="btn-3d flex-1 py-2 px-2 rounded-xl bg-cyan-400 hover:bg-cyan-300 text-slate-950 font-extrabold text-xs shadow">
+            Kirim Jawaban
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== HOST ANIMASI + BALON PERCAKAPAN ==================== -->
+    <section class="bg-slate-900/75 backdrop-blur-md border-2 border-indigo-400/35 rounded-3xl p-3.5 sm:p-5 shadow-2xl">
+      <div class="flex flex-col sm:flex-row items-center gap-3.5 sm:gap-5">
+        <!-- Karakter Host SVG Dinamis -->
+        <div class="relative shrink-0">
+          <div id="host-wrapper" class="host-idle w-24 h-24 sm:w-32 sm:h-32"></div>
+          <div class="absolute -bottom-1.5 left-1/2 -translate-x-1/2 bg-amber-400 text-slate-950 text-[10px] font-extrabold px-3 py-0.5 rounded-full shadow uppercase tracking-wider">
+            HOST
+          </div>
+        </div>
+
+        <!-- Balon Percakapan Besar -->
+        <div class="flex-1 w-full">
+          <div id="speech-bubble" class="speech-bubble p-3.5 sm:p-5">
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-1.5">
+              <span id="host-status-badge" class="text-[10px] sm:text-xs font-extrabold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-indigo-100 text-indigo-700">
+                🎙️ Menunggu Peserta
+              </span>
+              <button id="btn-repeat-voice" type="button" class="btn-3d text-[11px] font-extrabold px-3 py-1 rounded-full bg-amber-400 hover:bg-amber-300 text-slate-950 shadow flex items-center gap-1">
+                🔊 Ulangi Suara
+              </button>
+            </div>
+            <p id="host-speech-text" class="text-base sm:text-2xl font-extrabold text-slate-900 leading-snug">
+              Halo penonton Live TikTok! Ketik <span class="inline-block px-2.5 py-0.5 mx-0.5 rounded-lg bg-amber-400 text-slate-950 border-2 border-slate-900">ikut</span> di kolom komentar untuk masuk barisan!
+            </p>
+            <div class="mt-2.5 flex flex-wrap items-center gap-2">
+              <span class="inline-flex items-center gap-2 bg-slate-900 text-white px-3.5 py-1 rounded-xl text-xs font-bold shadow-inner">
+                <span class="text-indigo-200">Awalan:</span>
+                <span id="challenge-target" class="text-lg sm:text-xl text-amber-300 tracking-widest">--</span>
+              </span>
+              <span id="host-sub-note" class="text-[11px] font-bold text-slate-500">
+                Minimal 3 huruf, punya vokal, &amp; belum pernah disebut!
+              </span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== GRID UTAMA (VERTIKAL 9:16 FRIENDLY / DESKTOP) ==================== -->
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-3 sm:gap-4">
+
+      <!-- KIRI / TENGAH: Statistik + Panggung 2.5D + Input Otomatis -->
+      <div class="lg:col-span-8 space-y-3 sm:space-y-4">
+
+        <!-- Statistik & Timer -->
+        <div class="bg-slate-900/80 border border-indigo-400/30 rounded-2xl p-3 flex flex-wrap items-center justify-between gap-2">
+          <div class="flex items-center gap-1.5 sm:gap-2">
+            <div class="px-2.5 py-1 rounded-xl bg-indigo-950 border border-indigo-500/40 text-xs font-bold">
+              Ronde: <span id="round-display" class="text-amber-300">1</span>
+            </div>
+            <div class="px-2.5 py-1 rounded-xl bg-emerald-950 border border-emerald-500/40 text-xs font-bold">
+              Barisan: <span id="alive-display" class="text-emerald-300">0</span>
+            </div>
+            <div class="px-2.5 py-1 rounded-xl bg-sky-950 border border-sky-500/40 text-xs font-bold">
+              Streak: <span id="streak-display" class="text-sky-300">0</span>🔥
+            </div>
+          </div>
+
+          <div class="flex items-center gap-2 flex-1 sm:flex-initial justify-end">
+            <span id="timer-text" class="font-extrabold text-base sm:text-lg text-amber-300 w-10 text-right">--</span>
+            <div class="w-28 sm:w-40 h-3 bg-slate-800 rounded-full overflow-hidden border border-slate-600 p-0.5">
+              <div id="timer-bar" class="h-full rounded-full bg-gradient-to-r from-emerald-400 via-amber-300 to-rose-500 transition-all duration-1000 ease-linear" style="width: 100%;"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Panggung Barisan Berbanjar 2.5D -->
+        <div class="queue-stage shadow-2xl">
+          <div class="queue-floor"></div>
+          <div class="podium-spotlight"></div>
+          <div class="absolute top-3 left-1/2 -translate-x-1/2 px-3 py-0.5 rounded-full bg-slate-900/80 border border-white/15 text-[10px] font-bold text-indigo-200 tracking-wider uppercase z-10">
+            ↑ Belakang Barisan
+          </div>
+          <div class="absolute bottom-3 left-3 px-3 py-1 rounded-full bg-amber-400/20 border border-amber-300/40 text-[10px] font-bold text-amber-200 z-20">
+            ← Podium Mic #1 🎤
+          </div>
+          <div id="queue-empty-state" class="absolute inset-0 flex flex-col items-center justify-center text-center p-6 z-10">
+            <div class="text-4xl mb-2 animate-bounce">💬</div>
+            <p class="text-sm sm:text-base font-bold text-white">Barisan masih kosong!</p>
+            <p class="text-xs text-indigo-200 mt-1">
+              Penonton ketik <span class="px-2 py-0.5 rounded bg-amber-400 text-slate-950 font-extrabold" id="empty-pw-hint">ikut</span> di Live TikTok, atau buka <b>🧪 Simulasi</b> untuk tes.
+            </p>
+          </div>
+          <div id="queue-actors" class="relative w-full h-full"></div>
+        </div>
+
+        <!-- Input Jawaban Otomatis (Chat #1 / Manual Auto-Submit) -->
+        <div class="bg-slate-900/85 backdrop-blur-md border-2 border-amber-400/50 rounded-3xl p-3.5 sm:p-4 shadow-xl">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+            <span class="text-xs sm:text-sm font-bold text-amber-300 truncate max-w-full">
+              Giliran #1: <span id="active-player-name" class="text-white underline decoration-amber-400">Menunggu peserta...</span>
+            </span>
+            <span id="feedback-inline" class="text-[11px] sm:text-xs font-bold text-indigo-200">
+              Otomatis baca chat #1 / ketik manual
+            </span>
+          </div>
+
+          <form id="answer-form" class="w-full">
+            <input
+              id="answer-input"
+              type="text"
+              autocomplete="off"
+              autocapitalize="none"
+              spellcheck="false"
+              enterkeyhint="done"
+              placeholder="Chat dari pemain #1 otomatis masuk di sini..."
+              class="w-full px-4 py-3.5 rounded-2xl bg-slate-950/90 border-2 border-indigo-400/50 focus:border-amber-400 focus:outline-none text-white text-lg font-bold tracking-wide placeholder:text-slate-500 text-center sm:text-left"
+            />
+          </form>
+
+          <!-- Bar Progress Auto-Submit -->
+          <div class="mt-2 h-6 flex flex-col justify-center">
+            <div id="auto-submit-track" class="hidden w-full h-2 bg-slate-800 rounded-full overflow-hidden border border-slate-700">
+              <div id="auto-submit-bar" class="h-full bg-gradient-to-r from-sky-400 via-emerald-400 to-amber-300 rounded-full"></div>
+            </div>
+            <div class="flex items-center justify-between mt-1">
+              <span id="auto-submit-label" class="text-[10px] sm:text-[11px] font-bold text-sky-300 opacity-0 transition-opacity duration-150">
+                ⚡ Mengirim otomatis...
+              </span>
+              <span class="text-[10px] sm:text-[11px] font-medium text-slate-400">
+                Manual: berhenti 1,2s / tekan <kbd class="px-1 py-0.5 rounded bg-slate-800 text-slate-200 text-[10px]">Enter</kbd>
+              </span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- KANAN: Live Chat Log + Tersingkir + Riwayat Kata -->
+      <div class="lg:col-span-4 space-y-3 sm:space-y-4">
+
+        <!-- Log Chat TikTok Live Terbaru -->
+        <div class="bg-slate-900/80 border border-cyan-400/30 rounded-3xl p-3.5 shadow-xl">
+          <div class="flex items-center justify-between mb-2">
+            <h3 class="font-bold text-cyan-300 text-xs sm:text-sm flex items-center gap-1.5">
+              💬 Komentar Live Terbaru
+            </h3>
+            <span id="chat-count-badge" class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-cyan-500/20 text-cyan-200">0</span>
+          </div>
+          <div id="live-chat-log" class="space-y-1.5 max-h-36 overflow-y-auto pr-1 text-xs">
+            <p class="text-slate-400 text-center py-3 text-[11px]">Belum ada chat masuk.</p>
+          </div>
+        </div>
+
+        <!-- Tersingkir (Jangan Ikut Main) -->
+        <div class="bg-slate-900/80 border-2 border-rose-500/40 rounded-3xl p-3.5 shadow-xl">
+          <div class="flex items-center justify-between mb-2.5">
+            <h3 class="font-bold text-rose-300 text-xs sm:text-sm flex items-center gap-1.5">
+              🚫 Tersingkir
+            </h3>
+            <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-rose-500/20 text-rose-200">
+              Jangan Ikut Main
+            </span>
+          </div>
+          <div id="eliminated-list" class="grid grid-cols-2 gap-2 min-h-[76px] max-h-52 overflow-y-auto pr-1">
+            <p class="col-span-full text-center text-[11px] text-slate-400 py-4">
+              Belum ada yang gugur. Semangat!
+            </p>
+          </div>
+        </div>
+
+        <!-- Riwayat Kata Sudah Dipakai -->
+        <div class="bg-slate-900/80 border border-indigo-400/30 rounded-3xl p-3.5 shadow-xl">
+          <div class="flex items-center justify-between mb-2">
+            <h3 class="font-bold text-sky-300 text-xs sm:text-sm flex items-center gap-1.5">
+              📜 Kata Sudah Dipakai
+            </h3>
+            <span id="used-words-badge" class="text-xs font-bold text-indigo-200">0</span>
+          </div>
+          <div id="used-words-list" class="flex flex-wrap gap-1.5 max-h-32 overflow-y-auto">
+            <span class="text-[11px] text-slate-400">Belum ada kata yang disebut.</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL PEMENANG ==================== -->
+  <div id="winner-modal" class="hidden fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="max-w-md w-full bg-gradient-to-b from-indigo-900 to-slate-900 border-4 border-amber-400 rounded-3xl p-6 text-center shadow-2xl">
+      <div class="text-6xl mb-2 animate-bounce">👑</div>
+      <span class="inline-block px-3.5 py-1 rounded-full bg-amber-400 text-slate-950 text-xs font-extrabold uppercase tracking-wider mb-3">
+        Juara Barisan Kata Live
+      </span>
+      <div id="winner-avatar" class="w-28 h-28 mx-auto mb-3 flex items-center justify-center"></div>
+      <h2 id="winner-name" class="text-2xl sm:text-3xl font-extrabold text-amber-300 mb-1">-</h2>
+      <p class="text-indigo-200 text-xs sm:text-sm mb-5">
+        Selamat! Kamu satu-satunya yang bertahan sampai akhir di Live TikTok kali ini!
+      </p>
+
+      <div class="grid grid-cols-2 gap-3 mb-5">
+        <div class="bg-slate-950/60 border border-indigo-500/30 rounded-2xl p-3">
+          <div class="text-[11px] text-indigo-300">Total Ronde</div>
+          <div id="win-stat-round" class="text-2xl font-extrabold text-white">0</div>
+        </div>
+        <div class="bg-slate-950/60 border border-indigo-500/30 rounded-2xl p-3">
+          <div class="text-[11px] text-indigo-300">Kata Tertebak</div>
+          <div id="win-stat-words" class="text-2xl font-extrabold text-emerald-300">0</div>
+        </div>
+      </div>
+
+      <button id="btn-play-again" type="button" class="btn-3d w-full py-3.5 rounded-2xl bg-gradient-to-r from-amber-400 to-orange-500 text-slate-950 font-extrabold text-lg shadow-[0_5px_0_#b45309]">
+        🔄 MULAI RONDE BARU
+      </button>
+    </div>
+  </div>
+
+  <script>
+    // =========================================================================
+    // 1. KONSTANTA & BANK SUKU KATA
+    // =========================================================================
+    const SHIRT_COLORS = [
+      { bg: '#ef4444', dark: '#b91c1c' },
+      { bg: '#3b82f6', dark: '#1d4ed8' },
+      { bg: '#10b981', dark: '#047857' },
+      { bg: '#f59e0b', dark: '#b45309' },
+      { bg: '#ec4899', dark: '#be185d' },
+      { bg: '#8b5cf6', dark: '#6d28d9' },
+      { bg: '#06b6d4', dark: '#0e7490' },
+      { bg: '#84cc16', dark: '#4d7c0f' }
+    ];
+    const HAIR_COLORS = ['#0f172a', '#451a03', '#1e293b', '#7c2d12', '#312e81', '#14532d', '#701a75', '#27272a'];
+
+    const SIM_NAMES = [
+      'budi_gamer', 'rina_cantik', 'andi_pro', 'siti_kawaii',
+      'joko_santuy', 'dewi_live', 'fajar_cool', 'maya_seru',
+      'rizky_tiktok', 'nina_chan'
+    ];
+
+    const PREFIX_CHALLENGES = [
+      'BA', 'BI', 'BU', 'BE', 'BO', 'CA', 'CI', 'CU', 'DA', 'DI', 'DU',
+      'GA', 'GI', 'GU', 'HA', 'HI', 'HU', 'JA', 'JI', 'JU',
+      'KA', 'KI', 'KU', 'KE', 'KO', 'LA', 'LI', 'LU', 'LE', 'LO',
+      'MA', 'MI', 'MU', 'ME', 'MO', 'NA', 'NI', 'NU',
+      'PA', 'PI', 'PU', 'PE', 'PO', 'RA', 'RI', 'RU',
+      'SA', 'SI', 'SU', 'SE', 'SO', 'TA', 'TI', 'TU', 'TE', 'TO', 'WA', 'YA'
+    ];
+
+    const QUESTION_TEMPLATES = [
+      {
+        speech: (name, p) => `Oke giliran kak ${name}! Sebutkan sebuah kata yang awalnya ${p}!`,
+        html: (name, p) => `Oke giliran kak <span class="text-indigo-700">${escapeHtml(name)}</span>! Sebutkan sebuah kata yang awalnya <span class="inline-block px-2.5 py-0.5 mx-1 rounded-xl bg-amber-400 text-slate-950 border-2 border-slate-900 shadow-sm tracking-widest">${p}</span>!`
+      },
+      {
+        speech: (name, p) => `Ayo kak ${name}, fokus ya! Sebutkan kata Bahasa Indonesia yang diawali ${p}!`,
+        html: (name, p) => `Ayo kak <span class="text-indigo-700">${escapeHtml(name)}</span>, fokus ya! Sebutkan kata Bahasa Indonesia yang diawali <span class="inline-block px-2.5 py-0.5 mx-1 rounded-xl bg-amber-400 text-slate-950 border-2 border-slate-900 shadow-sm tracking-widest">${p}</span>!`
+      },
+      {
+        speech: (name, p) => `Giliran kak ${name} di podium mic! Cari kata yang awalnya ${p}!`,
+        html: (name, p) => `Giliran kak <span class="text-indigo-700">${escapeHtml(name)}</span> di podium mic! Cari kata yang awalnya <span class="inline-block px-2.5 py-0.5 mx-1 rounded-xl bg-amber-400 text-slate-950 border-2 border-slate-900 shadow-sm tracking-widest">${p}</span>!`
+      }
+    ];
+
+    const RIGHT_TEMPLATES = [
+      {
+        speech: () => `Benar sekali! Jawaban yang mantap, silakan pindah ke paling belakang barisan!`,
+        html: (name, w) => `🎉 Benar sekali, kak <span class="text-emerald-600">${escapeHtml(name)}</span>! Kata <b>${escapeHtml(w)}</b> mantap, silakan pindah ke paling belakang barisan!`
+      },
+      {
+        speech: () => `Hebat! Kata itu cocok sekali, silakan geser ke belakang!`,
+        html: (name, w) => `🌟 Hebat, kak <span class="text-emerald-600">${escapeHtml(name)}</span>! Kata <b>${escapeHtml(w)}</b> cocok sekali, silakan geser ke belakang!`
+      }
+    ];
+
+    // =========================================================================
+    // 2. STATE PERMAINAN & WEBSOCKET
+    // =========================================================================
+    const AUTO_SUBMIT_DELAY_MS = 1200;
+
+    const state = {
+      ws: null,
+      wsStatus: 'disconnected', // 'disconnected' | 'connecting' | 'connected'
+      joinPassword: 'ikut',
+      turnDuration: 15,
+      players: [],        // Array of { id, uniqueId, nickname, profilePictureUrl, color, hair, expression, score, reason }
+      eliminated: [],
+      usedWords: [],
+      chatLog: [],
+      chatCount: 0,
+      currentPrefix: '',
+      round: 1,
+      streak: 0,
+      timeLeft: 15,
+      timerId: null,
+      autoSubmitTimerId: null,
+      gameActive: false,
+      isAnimating: false,
+      voiceEnabled: true,
+      chimeEnabled: true,
+      lastSpeechPlain: '',
+      speechQueue: [],
+      isSpeakingQueue: false,
+      currentAudio: null,
+      mouthFallbackTimer: null,
+      hostExpression: 'idle',
+      nextPlayerId: 1
+    };
+
+    // =========================================================================
+    // 3. ELEMEN DOM
+    // =========================================================================
+    const wsStatusDot = document.getElementById('ws-status-dot');
+    const wsStatusText = document.getElementById('ws-status-text');
+    const wsUrlInput = document.getElementById('ws-url-input');
+    const joinPwInput = document.getElementById('join-pw-input');
+    const headerPwLabel = document.getElementById('header-pw-label');
+    const emptyPwHint = document.getElementById('empty-pw-hint');
+    const simPwText = document.getElementById('sim-pw-text');
+    const timerSelect = document.getElementById('timer-select');
+    const btnWsConnect = document.getElementById('btn-ws-connect');
+
+    const simPanel = document.getElementById('sim-panel');
+    const simUsername = document.getElementById('sim-username');
+    const simMessage = document.getElementById('sim-message');
+
+    const hostWrapper = document.getElementById('host-wrapper');
+    const speechBubble = document.getElementById('speech-bubble');
+    const hostSpeechText = document.getElementById('host-speech-text');
+    const hostStatusBadge = document.getElementById('host-status-badge');
+    const hostSubNote = document.getElementById('host-sub-note');
+    const challengeTarget = document.getElementById('challenge-target');
+
+    const stageFlash = document.getElementById('stage-flash');
+    const queueEmptyState = document.getElementById('queue-empty-state');
+    const queueActorsEl = document.getElementById('queue-actors');
+    const eliminatedListEl = document.getElementById('eliminated-list');
+    const usedWordsListEl = document.getElementById('used-words-list');
+    const usedWordsBadge = document.getElementById('used-words-badge');
+    const liveChatLogEl = document.getElementById('live-chat-log');
+    const chatCountBadge = document.getElementById('chat-count-badge');
+
+    const activePlayerNameEl = document.getElementById('active-player-name');
+    const feedbackInline = document.getElementById('feedback-inline');
+    const answerForm = document.getElementById('answer-form');
+    const answerInput = document.getElementById('answer-input');
+    const autoSubmitTrack = document.getElementById('auto-submit-track');
+    const autoSubmitBar = document.getElementById('auto-submit-bar');
+    const autoSubmitLabel = document.getElementById('auto-submit-label');
+
+    const timerText = document.getElementById('timer-text');
+    const timerBar = document.getElementById('timer-bar');
+    const roundDisplay = document.getElementById('round-display');
+    const aliveDisplay = document.getElementById('alive-display');
+    const streakDisplay = document.getElementById('streak-display');
+    const winnerModal = document.getElementById('winner-modal');
+
+    // Helper escape HTML untuk mencegah XSS dari komentar Live
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#039;');
+    }
+
+    function showToast(msg, type = 'info') {
+      const container = document.getElementById('toast-container');
+      const div = document.createElement('div');
+      const palette = type === 'success'
+        ? 'bg-emerald-500/95 border-emerald-200 text-slate-950'
+        : type === 'error'
+          ? 'bg-rose-500/95 border-rose-200 text-white'
+          : 'bg-slate-900/95 border-amber-400 text-amber-200';
+      div.className = `px-3.5 py-2.5 rounded-xl border text-xs font-bold shadow-xl ${palette} transition-all duration-300`;
+      div.textContent = msg;
+      container.appendChild(div);
+      setTimeout(() => {
+        div.style.opacity = '0';
+        div.style.transform = 'translateX(20px)';
+        setTimeout(() => div.remove(), 300);
+      }, 2800);
+    }
+
+    // =========================================================================
+    // 4. KONEKSI WEBSOCKET TIKFINITY (ws://localhost:21213/)
+    // =========================================================================
+    function setWsStatus(status) {
+      state.wsStatus = status;
+      if (status === 'connected') {
+        wsStatusDot.className = 'w-3 h-3 rounded-full bg-emerald-400 shadow-[0_0_8px_#34d399] animate-pulse';
+        wsStatusText.textContent = 'Terhubung';
+        wsStatusText.className = 'text-xs font-bold text-emerald-300 whitespace-nowrap';
+        btnWsConnect.textContent = '⛔ Putuskan';
+        btnWsConnect.className = 'btn-3d w-full md:w-auto shrink-0 px-4 py-2 rounded-xl bg-gradient-to-r from-rose-500 to-red-600 hover:brightness-110 text-white font-extrabold text-xs sm:text-sm shadow-[0_3px_0_#9f1239]';
+      } else if (status === 'connecting') {
+        wsStatusDot.className = 'w-3 h-3 rounded-full bg-amber-400 shadow-[0_0_8px_#facc15] animate-ping';
+        wsStatusText.textContent = 'Menghubungkan...';
+        wsStatusText.className = 'text-xs font-bold text-amber-300 whitespace-nowrap';
+        btnWsConnect.textContent = '⏳ Batal';
+        btnWsConnect.className = 'btn-3d w-full md:w-auto shrink-0 px-4 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-extrabold text-xs sm:text-sm shadow-[0_3px_0_#b45309]';
+      } else {
+        wsStatusDot.className = 'w-3 h-3 rounded-full bg-rose-500 shadow-[0_0_8px_#f43f5e]';
+        wsStatusText.textContent = 'Terputus';
+        wsStatusText.className = 'text-xs font-bold text-rose-300 whitespace-nowrap';
+        btnWsConnect.textContent = '🔌 Hubungkan TikFinity';
+        btnWsConnect.className = 'btn-3d w-full md:w-auto shrink-0 px-4 py-2 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-500 hover:brightness-110 text-slate-950 font-extrabold text-xs sm:text-sm shadow-[0_3px_0_#0f766e]';
+      }
+    }
+
+    function connectTikFinity() {
+      if (state.wsStatus === 'connected' || state.wsStatus === 'connecting') {
+        disconnectTikFinity();
+        return;
+      }
+
+      const url = wsUrlInput.value.trim() || 'ws://localhost:21213/';
+      setWsStatus('connecting');
+
+      try {
+        const ws = new WebSocket(url);
+        state.ws = ws;
+
+        ws.onopen = () => {
+          setWsStatus('connected');
+          showToast('✅ Terhubung ke TikFinity WebSocket!', 'success');
+        };
+
+        ws.onmessage = (event) => {
+          try {
+            const payload = JSON.parse(event.data);
+            parseTikFinityMessage(payload);
+          } catch (err) {
+            // Abaikan pesan non-JSON
+          }
+        };
+
+        ws.onerror = () => {
+          showToast('⚠️ Gagal konek ke TikFinity. Pastikan aplikasi TikFinity berjalan.', 'error');
+        };
+
+        ws.onclose = () => {
+          if (state.ws === ws) {
+            state.ws = null;
+            setWsStatus('disconnected');
+          }
+        };
+      } catch (e) {
+        setWsStatus('disconnected');
+        showToast('URL WebSocket tidak valid!', 'error');
+      }
+    }
+
+    function disconnectTikFinity() {
+      if (state.ws) {
+        try { state.ws.close(); } catch (e) {}
+        state.ws = null;
+      }
+      setWsStatus('disconnected');
+      showToast('Koneksi TikFinity diputuskan.', 'info');
+    }
+
+    /**
+     * Parser fleksibel untuk format JSON TikFinity:
+     * Mendukung { event: 'chat', data: { uniqueId, nickname, profilePictureUrl, comment } }
+     * maupun { type: 'chat', ... } datar.
+     */
+    function parseTikFinityMessage(payload) {
+      if (!payload || typeof payload !== 'object') return;
+      const evt = String(payload.event || payload.type || '').toLowerCase();
+      if (evt !== 'chat') return;
+
+      const data = payload.data && typeof payload.data === 'object' ? payload.data : payload;
+      const uniqueId = String(data.uniqueId || data.userId || data.nickname || 'penonton').replace(/^@/, '').trim();
+      const nickname = String(data.nickname || uniqueId).trim();
+      const profilePictureUrl = data.profilePictureUrl || data.avatarUrl || data.avatar || '';
+      const comment = String(data.comment || data.message || '').trim();
+
+      if (!comment) return;
+      handleIncomingChat({ uniqueId, nickname, profilePictureUrl, comment });
+    }
+
+    // =========================================================================
+    // 5. MEKANIK TIKTOK LIVE: GABUNG (PW 'ikut') & JAWAB DARI CHAT #1
+    // =========================================================================
+    function handleIncomingChat({ uniqueId, nickname, profilePictureUrl, comment }) {
+      const cleanId = uniqueId.toLowerCase().replace(/^@/, '').trim();
+      const cleanComment = comment.trim();
+      const pw = (state.joinPassword || 'ikut').trim().toLowerCase();
+
+      // Tambahkan ke log chat terbaru
+      state.chatCount++;
+      state.chatLog.unshift({ uniqueId: cleanId, nickname, comment: cleanComment, isJoin: cleanComment.toLowerCase() === pw });
+      if (state.chatLog.length > 12) state.chatLog.pop();
+      renderChatLog();
+
+      // 1. Cek kata kunci gabung (case-insensitive)
+      if (cleanComment.toLowerCase() === pw) {
+        const alreadyInQueue = state.players.some(p => p.uniqueId === cleanId);
+        const alreadyOut = state.eliminated.some(p => p.uniqueId === cleanId);
+
+        if (alreadyInQueue) {
+          showToast(`@${cleanId} sudah ada di barisan.`, 'info');
+          return;
+        }
+        if (alreadyOut) {
+          showToast(`@${cleanId} sudah tersingkir di ronde ini.`, 'error');
+          return;
+        }
+
+        const idx = state.nextPlayerId++;
+        const newPlayer = {
+          id: idx,
+          uniqueId: cleanId,
+          nickname: nickname || cleanId,
+          profilePictureUrl: profilePictureUrl || '',
+          color: SHIRT_COLORS[(idx - 1) % SHIRT_COLORS.length],
+          hair: HAIR_COLORS[(idx - 1) % HAIR_COLORS.length],
+          expression: 'normal',
+          score: 0,
+          reason: ''
+        };
+
+        state.players.push(newPlayer);
+        renderQueue();
+        chime.join();
+        showToast(`🙋 @${cleanId} bergabung ke barisan!`, 'success');
+
+        // Mulai permainan otomatis begitu ada pemain pertama jika belum aktif
+        if (!state.gameActive && !state.isAnimating) {
+          startRoundForFrontPlayer();
+        }
+        return;
+      }
+
+      // 2. Jika bukan password gabung: HANYA baca chat dari pemain #1 saat giliran aktif
+      if (!state.gameActive || state.isAnimating || state.players.length === 0) return;
+
+      const front = state.players[0];
+      if (front.uniqueId === cleanId) {
+        // Masukkan teks langsung ke kotak jawaban & validasi otomatis
+        clearAutoSubmit();
+        answerInput.value = cleanComment;
+        feedbackInline.textContent = `💬 Chat dari @${front.uniqueId}: "${cleanComment}"`;
+        submitCurrentAnswer();
+      }
+    }
+
+    function renderChatLog() {
+      chatCountBadge.textContent = state.chatCount;
+      if (state.chatLog.length === 0) {
+        liveChatLogEl.innerHTML = `<p class="text-slate-400 text-center py-3 text-[11px]">Belum ada chat masuk.</p>`;
+        return;
+      }
+      liveChatLogEl.innerHTML = state.chatLog.map(c => `
+        <div class="flex items-start gap-1.5 bg-slate-950/60 border border-slate-800 rounded-xl px-2.5 py-1.5">
+          <span class="font-bold text-amber-300 shrink-0">@${escapeHtml(c.uniqueId)}</span>
+          <span class="text-slate-200 break-words flex-1">${escapeHtml(c.comment)}</span>
+          ${c.isJoin ? `<span class="text-[9px] font-extrabold px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-300 shrink-0">GABUNG</span>` : ''}
+        </div>
+      `).join('');
+    }
+
+    // =========================================================================
+    // 6. AUTO-SUBMIT MANUAL (DEBOUNCE 1.2s + PROGRESS BAR)
+    // =========================================================================
+    function clearAutoSubmit() {
+      if (state.autoSubmitTimerId) {
+        clearTimeout(state.autoSubmitTimerId);
+        state.autoSubmitTimerId = null;
+      }
+      autoSubmitTrack.classList.add('hidden');
+      autoSubmitBar.classList.remove('auto-submit-bar-active');
+      autoSubmitBar.style.width = '0%';
+      autoSubmitLabel.classList.add('opacity-0');
+    }
+
+    function scheduleAutoSubmit() {
+      clearAutoSubmit();
+      const raw = answerInput.value.trim();
+      if (!state.gameActive || state.isAnimating || raw.length < 1) return;
+
+      autoSubmitTrack.classList.remove('hidden');
+      autoSubmitLabel.classList.remove('opacity-0');
+      autoSubmitBar.classList.remove('auto-submit-bar-active');
+      void autoSubmitBar.offsetWidth;
+      autoSubmitBar.classList.add('auto-submit-bar-active');
+
+      state.autoSubmitTimerId = setTimeout(() => {
+        submitCurrentAnswer();
+      }, AUTO_SUBMIT_DELAY_MS);
+    }
+
+    function submitCurrentAnswer() {
+      clearAutoSubmit();
+      if (!state.gameActive || state.isAnimating) return;
+      if (!state.players[0]) return;
+      if (answerInput.value.trim().length < 1) return;
+
+      const result = validateWord(answerInput.value);
+      if (result.ok) {
+        handleCorrect(result.word);
+      } else {
+        eliminateFrontPlayer(result.shortReason, result.speechText, result.htmlText);
+      }
+    }
+
+    // =========================================================================
+    // 7. EFEK CHIME LEMBUT (WEB AUDIO API) & SCREEN FLASH
+    // =========================================================================
+    let audioCtx = null;
+    function getAudioCtx() {
+      if (!audioCtx) {
+        const Ctx = window.AudioContext || window.webkitAudioContext;
+        if (Ctx) audioCtx = new Ctx();
+      }
+      if (audioCtx && audioCtx.state === 'suspended') {
+        audioCtx.resume().catch(() => {});
+      }
+      return audioCtx;
+    }
+
+    function playSoftTone(freq, duration, type = 'sine', vol = 0.08, delay = 0) {
+      if (!state.chimeEnabled) return;
+      const ctx = getAudioCtx();
+      if (!ctx) return;
+
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = type;
+      osc.frequency.setValueAtTime(freq, ctx.currentTime + delay);
+
+      gain.gain.setValueAtTime(0.0001, ctx.currentTime + delay);
+      gain.gain.linearRampToValueAtTime(vol, ctx.currentTime + delay + 0.02);
+      gain.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + delay + duration);
+
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start(ctx.currentTime + delay);
+      osc.stop(ctx.currentTime + delay + duration);
+    }
+
+    const chime = {
+      join() {
+        playSoftTone(659.25, 0.14, 'sine', 0.06, 0);
+        playSoftTone(880.00, 0.18, 'sine', 0.06, 0.07);
+      },
+      question() {
+        playSoftTone(587.33, 0.25, 'sine', 0.07, 0);
+        playSoftTone(880.00, 0.35, 'sine', 0.06, 0.1);
+      },
+      correct() {
+        playSoftTone(523.25, 0.22, 'triangle', 0.09, 0);
+        playSoftTone(659.25, 0.22, 'triangle', 0.09, 0.09);
+        playSoftTone(783.99, 0.38, 'triangle', 0.1, 0.18);
+      },
+      wrong() {
+        playSoftTone(329.63, 0.24, 'sine', 0.09, 0);
+        playSoftTone(246.94, 0.42, 'sine', 0.09, 0.14);
+      },
+      win() {
+        [523.25, 659.25, 783.99, 1046.5].forEach((f, idx) => {
+          playSoftTone(f, 0.45, 'triangle', 0.1, idx * 0.12);
+        });
+      }
+    };
+
+    function triggerStageFlash(type) {
+      stageFlash.className = '';
+      void stageFlash.offsetWidth;
+      stageFlash.className = type === 'correct' ? 'flash-correct' : 'flash-wrong';
+    }
+
+    // =========================================================================
+    // 8. HOST SVG DINAMIS & GOOGLE TRANSLATE TTS (DENGAN ANTREAN + FALLBACK)
+    // =========================================================================
+    function renderHostSVG(expression = 'idle') {
+      state.hostExpression = expression;
+
+      let auraFill = 'rgba(250,204,21,0.14)';
+      let auraStroke = 'rgba(250,204,21,0.45)';
+      let brows = '';
+      let eyes = `
+        <circle cx="57.5" cy="51.5" r="2.8" fill="#0f172a" />
+        <circle cx="82.5" cy="51.5" r="2.8" fill="#0f172a" />
+        <circle cx="58.5" cy="50.3" r="1" fill="#fff" />
+        <circle cx="83.5" cy="50.3" r="1" fill="#fff" />
+      `;
+      let mouth = `<ellipse id="host-mouth" cx="70" cy="69" rx="7" ry="2.6" fill="#991b1b" />`;
+      let blush = '';
+      let extras = '';
+      const glasses = `
+        <rect x="48" y="45" width="19" height="13" rx="5" fill="#38bdf8" fill-opacity="0.35" stroke="#0f172a" stroke-width="3" />
+        <rect x="73" y="45" width="19" height="13" rx="5" fill="#38bdf8" fill-opacity="0.35" stroke="#0f172a" stroke-width="3" />
+        <line x1="67" y1="51" x2="73" y2="51" stroke="#0f172a" stroke-width="3" />
+      `;
+      let hand = `
+        <g id="host-hand" class="${expression === 'talking' ? 'hand-waving' : ''}">
+          <circle cx="110" cy="96" r="9" fill="#fde68a" stroke="#d97706" stroke-width="2" />
+          <rect x="108" y="72" width="6" height="26" rx="2" fill="#334155" transform="rotate(-18 111 85)" />
+          <circle cx="106" cy="70" r="8" fill="#64748b" stroke="#facc15" stroke-width="2" />
+          <line x1="100" y1="68" x2="112" y2="72" stroke="#1e293b" stroke-width="1.5" />
+        </g>
+      `;
+
+      if (expression === 'talking') {
+        mouth = `<ellipse id="host-mouth" class="mouth-talking" cx="70" cy="69" rx="7" ry="5" fill="#991b1b" />`;
+      } else if (expression === 'happy') {
+        auraFill = 'rgba(16,185,129,0.28)';
+        auraStroke = '#34d399';
+        eyes = `
+          <path d="M51 53 Q57.5 46 64 53" fill="none" stroke="#0f172a" stroke-width="3" stroke-linecap="round" />
+          <path d="M76 53 Q82.5 46 89 53" fill="none" stroke="#0f172a" stroke-width="3" stroke-linecap="round" />
+        `;
+        blush = `
+          <ellipse cx="48" cy="62" rx="6" ry="3.5" fill="#f472b6" opacity="0.55" />
+          <ellipse cx="92" cy="62" rx="6" ry="3.5" fill="#f472b6" opacity="0.55" />
+        `;
+        mouth = `<path d="M56 64 Q70 81 84 64 Z" fill="#dc2626" stroke="#7f1d1d" stroke-width="2" />
+                 <path d="M60 64 Q70 69 80 64" fill="#ffffff" />`;
+        extras = `
+          <g class="svg-sparkle" transform="translate(22, 26)">
+            <path d="M0 -8 L2 -2 L8 0 L2 2 L0 8 L-2 2 L-8 0 L-2 -2 Z" fill="#fde047" />
+          </g>
+          <g class="svg-sparkle delay-1" transform="translate(116, 28)">
+            <path d="M0 -7 L1.8 -1.8 L7 0 L1.8 1.8 L0 7 L-1.8 1.8 L-7 0 L-1.8 -1.8 Z" fill="#34d399" />
+          </g>
+        `;
+        hand = `
+          <g>
+            <circle cx="110" cy="86" r="10" fill="#fde68a" stroke="#d97706" stroke-width="2" />
+            <rect x="107" y="68" width="6" height="14" rx="3" fill="#fde68a" stroke="#d97706" stroke-width="1.8" />
+          </g>
+        `;
+      } else if (expression === 'wrong') {
+        auraFill = 'rgba(244,63,94,0.28)';
+        auraStroke = '#fb7185';
+        brows = `
+          <line x1="48" y1="40" x2="65" y2="44" stroke="#0f172a" stroke-width="3" stroke-linecap="round" />
+          <line x1="92" y1="40" x2="75" y2="44" stroke="#0f172a" stroke-width="3" stroke-linecap="round" />
+        `;
+        eyes = `
+          <circle cx="57.5" cy="52" r="4.5" fill="#fff" stroke="#0f172a" stroke-width="2" />
+          <circle cx="82.5" cy="52" r="4.5" fill="#fff" stroke="#0f172a" stroke-width="2" />
+          <circle cx="57.5" cy="52" r="1.8" fill="#0f172a" />
+          <circle cx="82.5" cy="52" r="1.8" fill="#0f172a" />
+        `;
+        mouth = `<ellipse cx="70" cy="70" rx="6.5" ry="7.5" fill="#991b1b" stroke="#0f172a" stroke-width="2" />`;
+        extras = `
+          <path class="svg-tear" d="M96 34 C96 34, 102 44, 96 47 C90 44, 96 34, 96 34 Z" fill="#38bdf8" stroke="#0284c7" stroke-width="1.5" />
+        `;
+      }
+
+      hostWrapper.className = 'w-24 h-24 sm:w-32 sm:h-32 ' + (
+        expression === 'happy' ? 'host-happy' :
+        expression === 'wrong' ? 'host-wrong' :
+        expression === 'talking' ? 'host-talking' : 'host-idle'
+      );
+
+      hostWrapper.innerHTML = `
+        <svg viewBox="0 0 140 140" class="w-full h-full drop-shadow-xl">
+          <circle cx="70" cy="70" r="62" fill="${auraFill}" stroke="${auraStroke}" stroke-width="3" />
+          <path d="M32 128 C32 98, 48 88, 70 88 C92 88, 108 98, 108 128 Z" fill="#1e293b" stroke="#facc15" stroke-width="2.5" />
+          <path d="M58 88 L70 116 L82 88 Z" fill="#f8fafc" />
+          <polygon points="70,96 60,91 60,101" fill="#ef4444" />
+          <polygon points="70,96 80,91 80,101" fill="#ef4444" />
+          <circle cx="70" cy="96" r="3" fill="#b91c1c" />
+          <rect x="61" y="75" width="18" height="16" rx="6" fill="#fcd34d" />
+          <ellipse cx="70" cy="54" rx="28" ry="30" fill="#fde68a" stroke="#d97706" stroke-width="2" />
+          <path d="M42 46 C40 22, 62 14, 82 18 C96 21, 102 36, 98 46 C92 34, 78 29, 64 31 C52 33, 46 39, 42 46 Z" fill="#0f172a" />
+          ${glasses}
+          ${brows}
+          ${eyes}
+          ${blush}
+          ${mouth}
+          ${extras}
+          ${hand}
+        </svg>
+      `;
+    }
+
+    function setHostTalkingVisual(isTalking) {
+      if (state.hostExpression === 'happy' || state.hostExpression === 'wrong') return;
+      if (isTalking) {
+        renderHostSVG('talking');
+        hostStatusBadge.textContent = '🎙️ Host Sedang Bicara';
+        hostStatusBadge.className = 'text-[10px] sm:text-xs font-extrabold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-800';
+      } else {
+        renderHostSVG('idle');
+        hostStatusBadge.textContent = state.gameActive ? '🎙️ Menunggu Jawaban' : '🎙️ Menunggu Peserta';
+        hostStatusBadge.className = 'text-[10px] sm:text-xs font-extrabold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-indigo-100 text-indigo-700';
+      }
+    }
+
+    function stopAllHostAudio() {
+      state.speechQueue = [];
+      state.isSpeakingQueue = false;
+      if (state.currentAudio) {
+        try {
+          state.currentAudio.pause();
+          state.currentAudio.currentTime = 0;
+        } catch (e) {}
+        state.currentAudio = null;
+      }
+      if ('speechSynthesis' in window) {
+        try { window.speechSynthesis.cancel(); } catch (e) {}
+      }
+      clearTimeout(state.mouthFallbackTimer);
+    }
+
+    function splitIntoChunks(text, maxLen = 140) {
+      const words = text.split(/\s+/);
+      const chunks = [];
+      let current = '';
+      for (const w of words) {
+        if ((current + ' ' + w).trim().length > maxLen) {
+          if (current) chunks.push(current.trim());
+          current = w;
+        } else {
+          current = (current + ' ' + w).trim();
+        }
+      }
+      if (current) chunks.push(current.trim());
+      return chunks;
+    }
+
+    function speakWithWebSpeechFallback(plainText, onDone) {
+      if (!('speechSynthesis' in window)) {
+        setTimeout(onDone, 1000);
+        return;
+      }
+      try {
+        window.speechSynthesis.cancel();
+        const utter = new SpeechSynthesisUtterance(plainText);
+        utter.lang = 'id-ID';
+        utter.rate = 0.96;
+        utter.pitch = 1.05;
+        const voices = window.speechSynthesis.getVoices() || [];
+        const idVoice = voices.find(v => v.lang && v.lang.toLowerCase().startsWith('id'));
+        if (idVoice) utter.voice = idVoice;
+        utter.onend = onDone;
+        utter.onerror = onDone;
+        window.speechSynthesis.speak(utter);
+      } catch (e) {
+        onDone();
+      }
+    }
+
+    function playNextSpeechChunk(forceHostExpr) {
+      if (state.speechQueue.length === 0) {
+        state.isSpeakingQueue = false;
+        if (!forceHostExpr) setHostTalkingVisual(false);
+        return;
+      }
+      state.isSpeakingQueue = true;
+      const chunk = state.speechQueue.shift();
+      const ttsUrl = 'https://translate.google.com/translate_tts?ie=UTF-8&q=' + encodeURIComponent(chunk) + '&tl=id&client=tw-ob';
+      const audio = new Audio(ttsUrl);
+      state.currentAudio = audio;
+
+      let moved = false;
+      const done = () => {
+        if (moved) return;
+        moved = true;
+        if (state.currentAudio === audio) state.currentAudio = null;
+        playNextSpeechChunk(forceHostExpr);
+      };
+
+      audio.addEventListener('play', () => {
+        if (!forceHostExpr) setHostTalkingVisual(true);
+      });
+      audio.addEventListener('ended', done);
+      audio.addEventListener('error', () => speakWithWebSpeechFallback(chunk, done));
+      audio.play().catch(() => speakWithWebSpeechFallback(chunk, done));
+    }
+
+    function hostSpeak(plainText, htmlDisplay = null, forceHostExpr = null) {
+      state.lastSpeechPlain = plainText;
+
+      if (htmlDisplay !== null) {
+        hostSpeechText.innerHTML = htmlDisplay;
+        speechBubble.classList.remove('bubble-pop');
+        void speechBubble.offsetWidth;
+        speechBubble.classList.add('bubble-pop');
+      }
+
+      stopAllHostAudio();
+
+      if (forceHostExpr === 'happy') {
+        renderHostSVG('happy');
+        hostStatusBadge.textContent = '🎉 Jawaban Benar!';
+        hostStatusBadge.className = 'text-[10px] sm:text-xs font-extrabold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800';
+      } else if (forceHostExpr === 'wrong') {
+        renderHostSVG('wrong');
+        hostStatusBadge.textContent = '❌ Jawaban Salah!';
+        hostStatusBadge.className = 'text-[10px] sm:text-xs font-extrabold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-rose-100 text-rose-800';
+      } else {
+        state.hostExpression = 'idle';
+      }
+
+      if (!state.voiceEnabled) return;
+      state.speechQueue = splitIntoChunks(plainText, 140);
+      playNextSpeechChunk(forceHostExpr);
+    }
+
+    // =========================================================================
+    // 9. GENERATOR KARAKTER PESERTA (FOTO PROFIL TIKTOK / SVG FALLBACK)
+    // =========================================================================
+    function createCharacterSVG(player, expression = 'normal') {
+      let brows = '';
+      let eyes = `
+        <circle cx="28" cy="36" r="2.6" fill="#0f172a"/>
+        <circle cx="42" cy="36" r="2.6" fill="#0f172a"/>
+      `;
+      let mouth = `<path d="M29 44 Q35 49 41 44" fill="none" stroke="#1e293b" stroke-width="2.5" stroke-linecap="round"/>`;
+      let blush = `
+        <circle cx="22" cy="41" r="3" fill="#fca5a5" opacity="0.55"/>
+        <circle cx="48" cy="41" r="3" fill="#fca5a5" opacity="0.55"/>
+      `;
+      let extras = '';
+
+      if (expression === 'thinking') {
+        brows = `
+          <line x1="23" y1="30" x2="31" y2="32" stroke="#0f172a" stroke-width="2" stroke-linecap="round"/>
+          <line x1="39" y1="32" x2="47" y2="29" stroke="#0f172a" stroke-width="2" stroke-linecap="round"/>
+        `;
+        eyes = `
+          <circle cx="30" cy="35" r="2.6" fill="#0f172a"/>
+          <circle cx="44" cy="35" r="2.6" fill="#0f172a"/>
+        `;
+        mouth = `<ellipse cx="36" cy="45" rx="3.2" ry="2.2" fill="#92400e"/>`;
+      } else if (expression === 'happy') {
+        eyes = `
+          <path d="M23 37 Q28 31 33 37" fill="none" stroke="#0f172a" stroke-width="2.8" stroke-linecap="round"/>
+          <path d="M37 37 Q42 31 47 37" fill="none" stroke="#0f172a" stroke-width="2.8" stroke-linecap="round"/>
+        `;
+        blush = `
+          <ellipse cx="21" cy="41" rx="4.5" ry="2.8" fill="#fb7185" opacity="0.7"/>
+          <ellipse cx="49" cy="41" rx="4.5" ry="2.8" fill="#fb7185" opacity="0.7"/>
+        `;
+        mouth = `<path d="M26 42 Q35 55 44 42 Z" fill="#dc2626" stroke="#7f1d1d" stroke-width="1.6"/>
+                 <path d="M29 42 Q35 46 41 42" fill="#ffffff"/>`;
+        extras = `
+          <g class="svg-sparkle" transform="translate(8, 18)">
+            <path d="M0 -6 L1.5 -1.5 L6 0 L1.5 1.5 L0 6 L-1.5 1.5 L-6 0 L-1.5 -1.5 Z" fill="#fde047"/>
+          </g>
+          <g class="svg-sparkle delay-1" transform="translate(62, 22)">
+            <path d="M0 -5 L1.3 -1.3 L5 0 L1.3 1.3 L0 5 L-1.3 1.3 L-5 0 L-1.3 -1.3 Z" fill="#34d399"/>
+          </g>
+          <g class="svg-float-badge" transform="translate(56, 12)">
+            <circle cx="0" cy="0" r="8" fill="#10b981" stroke="#fff" stroke-width="1.5"/>
+            <path d="M-3.5 0 L-1 2.8 L4 -2.8" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+          </g>
+        `;
+      } else if (expression === 'wrong') {
+        brows = `
+          <line x1="22" y1="29" x2="31" y2="33" stroke="#0f172a" stroke-width="2.2" stroke-linecap="round"/>
+          <line x1="48" y1="29" x2="39" y2="33" stroke="#0f172a" stroke-width="2.2" stroke-linecap="round"/>
+        `;
+        eyes = `
+          <path d="M24 34 L31 40 M31 34 L24 40" stroke="#0f172a" stroke-width="2.4" stroke-linecap="round"/>
+          <path d="M39 34 L46 40 M46 34 L39 40" stroke="#0f172a" stroke-width="2.4" stroke-linecap="round"/>
+        `;
+        mouth = `<path d="M27 47 Q31 43 35 47 Q39 51 43 47" fill="none" stroke="#991b1b" stroke-width="2.4" stroke-linecap="round"/>`;
+        extras = `
+          <path class="svg-tear" d="M24 41 C24 41, 27 47, 24 49 C21 47, 24 41, 24 41 Z" fill="#38bdf8"/>
+          <path class="svg-tear" d="M46 41 C46 41, 49 47, 46 49 C43 47, 46 41, 46 41 Z" fill="#38bdf8" style="animation-delay:0.25s"/>
+          <path d="M51 22 C51 22, 55 29, 51 31 C47 29, 51 22, 51 22 Z" fill="#7dd3fc" stroke="#0284c7" stroke-width="1"/>
+          <g class="svg-float-badge" transform="translate(56, 12)">
+            <circle cx="0" cy="0" r="8" fill="#f43f5e" stroke="#fff" stroke-width="1.5"/>
+            <path d="M-3 -3 L3 3 M3 -3 L-3 3" stroke="#fff" stroke-width="2.2" stroke-linecap="round"/>
+          </g>
+        `;
+      } else if (expression === 'dizzy') {
+        eyes = `
+          <text x="23.5" y="39" font-size="9" font-weight="bold" fill="#0f172a">X</text>
+          <text x="38.5" y="39" font-size="9" font-weight="bold" fill="#0f172a">X</text>
+        `;
+        mouth = `<path d="M28 47 Q35 41 42 47" fill="none" stroke="#0f172a" stroke-width="2.2" stroke-linecap="round"/>`;
+        extras = `<path d="M25 41 C25 41, 27 45, 25 47 C23 45, 25 41, 25 41 Z" fill="#38bdf8" opacity="0.8"/>`;
+      }
+
+      return `
+        <svg viewBox="0 0 70 90" class="w-16 h-20 sm:w-20 sm:h-24 drop-shadow-lg overflow-visible">
+          <path d="M14 86 C14 62, 24 56, 35 56 C46 56, 56 62, 56 86 Z" fill="${player.color.bg}" stroke="${player.color.dark}" stroke-width="2.5"/>
+          <p
